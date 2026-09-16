@@ -404,6 +404,12 @@ def run_single_trial(
     start_forward_xy, start_left_xy = get_heading_axes(ctx.data.xmat[ctx.torso_body_id])
     hip_omega = replay_params["freq_hz"] * 2 * np.pi
     leg_amp_rad = np.deg2rad(replay_params["amp_deg"])
+    startup_omega = hip_omega * replay_params["start_freq_mult"]
+    attitude_start_time = (
+        DEFAULT_T_WAIT + np.pi / startup_omega
+        if abs(startup_omega) > 1e-12
+        else DEFAULT_T_WAIT
+    )
     cmd_buffer = [float(ctx.data.ctrl[0])] * CMD_DELAY_STEPS
     fell = False
     duration = ITERATION_DURATION if iteration_duration is None else float(iteration_duration)
@@ -456,10 +462,11 @@ def run_single_trial(
         instantaneous_forward_absolute += abs(instantaneous_forward_step)
         instantaneous_lateral_progress += instantaneous_lateral_step
         prev_torso_xy = torso_xy
-        roll_rad, pitch_rad, _yaw_rad = quat_to_rpy(ctx.data.xquat[ctx.torso_body_id])[0]
-        abs_roll_sum_rad += abs(float(roll_rad))
-        abs_pitch_sum_rad += abs(float(pitch_rad))
-        orientation_sample_count += 1
+        if ctx.data.time >= attitude_start_time:
+            roll_rad, pitch_rad, _yaw_rad = quat_to_rpy(ctx.data.xquat[ctx.torso_body_id])[0]
+            abs_roll_sum_rad += abs(float(roll_rad))
+            abs_pitch_sum_rad += abs(float(pitch_rad))
+            orientation_sample_count += 1
 
         right_contact_now, left_contact_now = collect_foot_contact_flags(ctx.data, right_geom_ids, left_geom_ids)
         contact_flags = {"right": right_contact_now, "left": left_contact_now}
@@ -551,8 +558,10 @@ def run_single_trial(
     displacement_xy = final_torso_xy - start_torso_xy
     distance = float(np.linalg.norm(displacement_xy))
     forward_progress = float(np.dot(displacement_xy, start_forward_xy))
+    # Signed velocity uses the initial heading only: backwards motion is
+    # negative, while yaw/heading drift during the trial does not rotate the axis.
     average_forward_velocity = forward_progress / elapsed_trial_time if elapsed_trial_time > 1e-9 else 0.0
-    average_distance_velocity = distance / elapsed_motion_time if elapsed_motion_time > 1e-9 else 0.0
+    average_distance_velocity = forward_progress / elapsed_motion_time if elapsed_motion_time > 1e-9 else 0.0
     lateral_drift = float(abs(np.dot(displacement_xy, start_left_xy)))
     instantaneous_lateral_drift = abs(instantaneous_lateral_progress)
     average_abs_roll_deg = (

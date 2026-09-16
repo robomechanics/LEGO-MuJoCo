@@ -13,8 +13,20 @@ os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 import matplotlib
 
 matplotlib.use("agg")
+import matplotlib.font_manager as font_manager
 import matplotlib.pyplot as plt
 import numpy as np
+
+
+def available_font_name(preferred: str, fallback: str) -> str:
+    try:
+        font_manager.findfont(preferred, fallback_to_default=False)
+        return preferred
+    except ValueError:
+        return fallback
+
+
+plt.rcParams["font.family"] = available_font_name("Times New Roman", "Liberation Serif")
 
 from sweep_axis_utils import (
     axis_percent_label,
@@ -38,10 +50,20 @@ ACTUAL_AXIS_VALUE_COLUMNS = {
 
 COLORBAR_METRICS = {
     "distance": ("Distance_Traversed", "Distance Traversed (m)"),
-    "velocity": ("Average_Distance_Velocity", "Average Distance Velocity (m/s)"),
+    "velocity": ("Average_Distance_Velocity", "Average Velocity (m/s)"),
     "roll": ("Average_Abs_Roll_Deg", "Average Absolute Roll (deg)"),
     "pitch": ("Average_Abs_Pitch_Deg", "Average Absolute Pitch (deg)"),
 }
+
+REVERSED_COLORBAR_METRICS = {"roll", "pitch"}
+
+AXIS_LABEL_FONT_SIZE = 39
+TICK_LABEL_FONT_SIZE = 32
+LEGEND_FONT_SIZE = 22
+COLORBAR_LABEL_FONT_SIZE = 35
+AXIS_LABEL_PAD = 20
+COLORBAR_LABEL_PAD = 20
+SAVEFIG_PAD_INCHES = 0.25
 
 
 def default_input_csv() -> Path:
@@ -285,9 +307,10 @@ def plot_scatter(
             f"No finite {color_column} values found for successful rows. "
             f"Use a CSV produced after that metric was added, or choose a different --colorbar."
         )
+    cmap = "viridis_r" if colorbar_metric in REVERSED_COLORBAR_METRICS else "viridis"
 
     if len(active_axes) == 3:
-        fig = plt.figure(figsize=(9, 7), constrained_layout=True)
+        fig = plt.figure(figsize=(14, 10), constrained_layout=True)
         ax = fig.add_subplot(111, projection="3d")
         ax.scatter(
             np.array(axis_values[0])[~successes],
@@ -305,16 +328,16 @@ def plot_scatter(
             np.array(axis_values[1])[successes],
             np.array(axis_values[2])[successes],
             c=successful_colorbar_values,
-            cmap="viridis",
+            cmap=cmap,
             s=16,
             alpha=0.85,
             edgecolors="black",
             linewidths=0.25,
             label="Successful",
         )
-        ax.set_zlabel(axis_percent_label(active_axes[2]))
+        ax.set_zlabel(axis_percent_label(active_axes[2]), fontsize=AXIS_LABEL_FONT_SIZE, labelpad=AXIS_LABEL_PAD)
     else:
-        fig, ax = plt.subplots(figsize=(10, 7), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=(14, 10), constrained_layout=True)
         ax.scatter(
             np.array(axis_values[0])[~successes],
             np.array(axis_values[1])[~successes],
@@ -329,7 +352,7 @@ def plot_scatter(
             np.array(axis_values[0])[successes],
             np.array(axis_values[1])[successes],
             c=successful_colorbar_values,
-            cmap="viridis",
+            cmap=cmap,
             s=18,
             alpha=0.85,
             edgecolors="black",
@@ -337,20 +360,31 @@ def plot_scatter(
             label="Successful",
         )
 
-    ax.set_xlabel(axis_percent_label(active_axes[0]))
-    ax.set_ylabel(axis_percent_label(active_axes[1]))
-    ax.grid(True, alpha=0.25)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0.0)
-    ax.set_title(
-        f"{' vs '.join(axis_short_label(axis_name) for axis_name in active_axes)} "
-        f"Scatter ({successes.sum()}/{len(rows)} successful, min distance {min_distance:g} m)"
+    ax.set_xlabel(axis_percent_label(active_axes[0]), fontsize=AXIS_LABEL_FONT_SIZE, labelpad=AXIS_LABEL_PAD)
+    ax.set_ylabel(axis_percent_label(active_axes[1]), fontsize=AXIS_LABEL_FONT_SIZE, labelpad=AXIS_LABEL_PAD)
+    ax.tick_params(axis="both", which="major", labelsize=TICK_LABEL_FONT_SIZE, width=1.3, length=6)
+    if len(active_axes) == 3:
+        ax.tick_params(axis="z", which="major", labelsize=TICK_LABEL_FONT_SIZE, width=1.3, length=6)
+    ax.grid(True, alpha=0.45, linewidth=1.0)
+    ax.legend(
+        loc="upper left",
+        fontsize=LEGEND_FONT_SIZE,
+        framealpha=0.95,
+        facecolor="white",
+        edgecolor="#a8a8a8",
+        fancybox=False,
+        borderpad=0.8,
+        labelspacing=0.6,
+        handletextpad=0.8,
     )
-
     if successful_colorbar_values.size:
         colorbar = fig.colorbar(scatter, ax=ax)
-        colorbar.set_label(color_label)
+        colorbar.set_label(color_label, fontsize=COLORBAR_LABEL_FONT_SIZE, labelpad=COLORBAR_LABEL_PAD)
+        colorbar.ax.tick_params(labelsize=TICK_LABEL_FONT_SIZE)
+        if colorbar_metric in REVERSED_COLORBAR_METRICS:
+            colorbar.ax.invert_yaxis()
 
-    fig.savefig(output_path, dpi=200)
+    fig.savefig(output_path, dpi=200, bbox_inches="tight", pad_inches=SAVEFIG_PAD_INCHES)
     plt.close(fig)
 
 

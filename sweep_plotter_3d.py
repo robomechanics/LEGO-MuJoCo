@@ -56,7 +56,7 @@ METRIC_OPTIONS: tuple[MetricOption, ...] = (
     MetricOption("forward_progress", "Instantaneous Forward Progress", ("Instantaneous_Forward_Progress",)),
     MetricOption("forward_absolute", "Instantaneous Forward Absolute", ("Instantaneous_Forward_Absolute",)),
     MetricOption("lateral_progress", "Instantaneous Lateral Progress", ("Instantaneous_Lateral_Progress",)),
-    MetricOption("velocity", "Average Distance Velocity (m/s)", ("Average_Distance_Velocity",)),
+    MetricOption("velocity", "Average Velocity (m/s)", ("Average_Distance_Velocity",)),
     MetricOption("roll", "Average Absolute Roll (deg)", ("Average_Abs_Roll_Deg",)),
     MetricOption("pitch", "Average Absolute Pitch (deg)", ("Average_Abs_Pitch_Deg",)),
     MetricOption("path_length", "Path Length", ("Path_Length",)),
@@ -147,7 +147,7 @@ class SweepPlotter3DApp:
     def __init__(self, root: tk.Tk, initial_csv: Path) -> None:
         self.root = root
         self.root.title("3D Sweep Plotter")
-        self.root.geometry("1300x900")
+        self.root.geometry("2200x1500")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
         self.csv_path_var = tk.StringVar(value=str(initial_csv))
@@ -165,6 +165,7 @@ class SweepPlotter3DApp:
         self.metric_by_label: dict[str, MetricOption] = {}
         self.column_by_label: dict[str, str] = {}
         self.colorbar = None
+        self.current_view = "isometric"
 
         self._build_ui()
         if initial_csv.exists():
@@ -222,8 +223,21 @@ class SweepPlotter3DApp:
             variable=self.show_failures_var,
             command=self.redraw,
         ).grid(row=2, column=5, padx=(12, 0), pady=(10, 0), sticky="w")
+        ttk.Label(controls, text="View").grid(row=3, column=0, sticky="w", pady=(10, 0))
+        ttk.Button(controls, text="Top", command=lambda: self.set_view("top")).grid(
+            row=3, column=1, sticky="ew", pady=(10, 0)
+        )
+        ttk.Button(controls, text="Front", command=lambda: self.set_view("front")).grid(
+            row=3, column=2, sticky="ew", padx=(8, 0), pady=(10, 0)
+        )
+        ttk.Button(controls, text="Right", command=lambda: self.set_view("right")).grid(
+            row=3, column=3, sticky="ew", padx=(8, 0), pady=(10, 0)
+        )
+        ttk.Button(controls, text="Isometric", command=lambda: self.set_view("isometric")).grid(
+            row=3, column=4, sticky="ew", padx=(8, 0), pady=(10, 0)
+        )
         ttk.Label(controls, textvariable=self.status_var).grid(
-            row=3,
+            row=4,
             column=0,
             columnspan=8,
             sticky="w",
@@ -235,7 +249,7 @@ class SweepPlotter3DApp:
         plot_frame.rowconfigure(0, weight=1)
         plot_frame.columnconfigure(0, weight=1)
 
-        self.figure = plt.Figure(figsize=(11, 8), constrained_layout=True)
+        self.figure = plt.Figure(figsize=(30, 22), constrained_layout=True)
         self.ax = self.figure.add_subplot(111, projection="3d")
         self.canvas = FigureCanvasTkAgg(self.figure, master=plot_frame)
         self.canvas.get_tk_widget().grid(row=0, column=0, sticky="nsew")
@@ -316,7 +330,7 @@ class SweepPlotter3DApp:
             (self.x_var, ("Curve X Difference (%)", "Curve Y Difference (%)", "Box X Difference (%)")),
             (self.y_var, ("Box X Difference (%)", "Box Y Difference (%)", "Curve Y Difference (%)")),
             (self.z_var, ("Average Absolute Pitch (deg)", "Average Absolute Roll (deg)", "Distance Traversed (m)")),
-            (self.color_var, ("Instantaneous Forward Velocity (m/s)", "Distance Traversed (m)")),
+            (self.color_var, ("Average Velocity (m/s)", "Distance Traversed (m)")),
         )
         for variable, candidates in defaults:
             if variable.get() in labels:
@@ -454,9 +468,13 @@ class SweepPlotter3DApp:
         self.ax.set_xlim(*nice_limits(x_values[finite_xyz]))
         self.ax.set_ylim(*nice_limits(y_values[finite_xyz]))
         self.ax.set_zlim(*z_limits)
+        self.apply_view_preset()
         self.ax.grid(True, alpha=0.25)
         self.ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0.0)
-        self.ax.set_title(f"{z_label} vs {y_label} vs {x_label} ({plotted_successes}/{len(self.rows)} successful)")
+        self.ax.set_title(
+            f"{z_label} vs {y_label} vs {x_label} ({plotted_successes}/{len(self.rows)} successful)",
+            fontweight="bold",
+        )
         self.status_var.set(f"Plotted {plotted_successes} successful rows from {len(self.rows)} total rows.")
         self.canvas.draw_idle()
 
@@ -480,6 +498,36 @@ class SweepPlotter3DApp:
 
     def _selection_changed(self, _event: object) -> None:
         self.redraw()
+
+    def set_view(self, view_name: str) -> None:
+        self.current_view = view_name
+        self.apply_view_preset()
+        self.canvas.draw_idle()
+
+    def apply_view_preset(self) -> None:
+        view_angles = {
+            "top": (90.0, -90.0),
+            "front": (0.0, -90.0),
+            "right": (0.0, 0.0),
+            "isometric": (30.0, -60.0),
+        }
+        hidden_axis = {
+            "top": "z",
+            "front": "y",
+            "right": "x",
+            "isometric": None,
+        }
+        elev, azim = view_angles[self.current_view]
+        self.ax.view_init(elev=elev, azim=azim)
+        self.ax.xaxis.set_tick_params(labelbottom=hidden_axis[self.current_view] != "x")
+        self.ax.yaxis.set_tick_params(labelbottom=hidden_axis[self.current_view] != "y")
+        self.ax.zaxis.set_tick_params(labelbottom=hidden_axis[self.current_view] != "z")
+        if hidden_axis[self.current_view] == "x":
+            self.ax.set_xlabel("")
+        elif hidden_axis[self.current_view] == "y":
+            self.ax.set_ylabel("")
+        elif hidden_axis[self.current_view] == "z":
+            self.ax.set_zlabel("")
 
     def close(self) -> None:
         try:

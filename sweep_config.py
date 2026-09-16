@@ -57,6 +57,10 @@ ACTUATION_BASE = {
     "start_freq_mult": DEFAULT_START_FREQ_MULT,
 }
 
+# `DEFAULT_LEG_AMP_DEG` may be set to 0 for closed-loop visualization. Use a
+# nonzero sampling center so amplitude can be randomized independently.
+NORMAL_TRIAL_AMP_MEAN_DEG = 40.0
+
 SWEEP_BASE = {
     **GEOMETRY_BASE,
     **ACTUATION_BASE,
@@ -71,7 +75,7 @@ def scaled_values(base_value: float, percent_deltas: list[float]) -> list[float]
 
 
 SWEEP_RANGE_SPECS = {
-    "curve_x": {"mode": "scaled", "default": GEOMETRY_BASE["curve_x"], "low": -10.0, "high": 10.0, "count": 11},
+    "curve_x": {"mode": "scaled", "default": GEOMETRY_BASE["curve_x"], "low": -15.0, "high": 10.0, "count": 11},
     "curve_y": {"mode": "scaled", "default": GEOMETRY_BASE["curve_y"], "low": -10.0, "high": 10.0, "count": 11},
     "curve_z": {"mode": "scaled", "default": GEOMETRY_BASE["curve_z"], "low": -30.0, "high": 30.0, "count": 11},
     "box_x": {"mode": "scaled", "default": GEOMETRY_BASE["box_x"], "low": -30.0, "high": 80.0, "count": 11},
@@ -79,7 +83,7 @@ SWEEP_RANGE_SPECS = {
     "box_z": {"mode": "scaled", "default": GEOMETRY_BASE["box_z"], "low": -30.0, "high": 30.0, "count": 11},
     "foot_x": {"mode": "linear", "low": -0.05, "high": 0.04, "count": 11},
     "foot_y": {"mode": "linear", "low": -0.05, "high": 0.02, "count": 11},
-    "amp_deg": {"mode": "linear", "low": 35.0, "high": 50.0, "count": 11},
+    "amp_deg": {"mode": "linear", "low": 30.0, "high": 50.0, "count": 150},
     "start_freq_mult": {"mode": "linear", "low": 0.8, "high": 2.2, "count": 11},
 }
 
@@ -101,11 +105,11 @@ SWEEP_VALUES = {
 }
 
 # Pick the active geometry sweep axes here. Any non-empty subset is valid.
-SWEEP_AXES = ("curve_x", "curve_y")
+SWEEP_AXES = ("amp_deg", )
 
 RUNS_PER_POINT = 1
 RUNS_PER_PAIR = RUNS_PER_POINT  # Backward-compatible alias.
-DEFAULT_TRIALS_PER_POINT = 75
+DEFAULT_TRIALS_PER_POINT = 5
 DEFAULT_TRIALS_PER_PAIR = DEFAULT_TRIALS_PER_POINT  # Backward-compatible alias.
 TRIALS_PER_AXIS_SET = {}
 TRIALS_PER_PAIRING = TRIALS_PER_AXIS_SET  # Backward-compatible alias.
@@ -115,15 +119,15 @@ MAX_WORKERS = 12
 TRIAL_WORKERS_PER_PAIR = None
 
 OUTPUT_XML = "modified_model.xml"
-FOLDER_NAME = "cxcy1"
+FOLDER_NAME = "amp_nominal0"
 SWEEP_DIR = f"data/sweeps/{FOLDER_NAME}"
 RESULTS_CSV = f"{SWEEP_DIR}/sweep_results.csv"
 GEOMETRY_CACHE_DIR = f"{SWEEP_DIR}/meshes"
 SAVE_MESH_CACHE = False
 WRITE_FINAL_XML_SNAPSHOT = False
-PLOT_RESULTS_AT_END = True
+PLOT_RESULTS_AT_END = False
 PLOT_RESULTS_PATH = f"{SWEEP_DIR}/sweep_results_plot.png"
-PLOT_COLORBAR = "velocity"  # Options: "distance", "velocity", "roll", "pitch".
+PLOT_COLORBAR = "pitch"  # Options: "distance", "velocity", "roll", "pitch".
 PREVIEW_FIRST_TRIAL = False
 OVERWRITE_RESULTS_CSV = True
 
@@ -148,12 +152,12 @@ USE_RAMPED_START = False
 NORMAL_TRIAL_DISTRIBUTIONS = {
     "Kp": {**DEFAULT_GAIN_DISTRIBUTIONS["Kp"], "use": False},
     "Kd": {**DEFAULT_GAIN_DISTRIBUTIONS["Kd"], "use": False},
-    "curve_x": {"use": True,
+    "curve_x": {"use": False,
                 "mean": GEOMETRY_BASE["curve_x"],
                 "std": 0.02,
                 "min": 0.5*GEOMETRY_BASE["curve_x"],
                 "max": 1.5*GEOMETRY_BASE["curve_x"]},
-    "curve_y": {"use": True,
+    "curve_y": {"use": False,
                 "mean": GEOMETRY_BASE["curve_y"],
                 "std": 0.025,
                 "min": 0.5*GEOMETRY_BASE["curve_y"],
@@ -178,6 +182,11 @@ NORMAL_TRIAL_DISTRIBUTIONS = {
                         "std": 0.15, 
                         "min": 0.5*DEFAULT_START_FREQ_MULT, 
                         "max": 1.5*DEFAULT_START_FREQ_MULT},
+    "amp_deg": {"use": True,
+                "mean": NORMAL_TRIAL_AMP_MEAN_DEG,
+                "std": 2.0,
+                "min": 0.5*NORMAL_TRIAL_AMP_MEAN_DEG,
+                "max": 1.5*NORMAL_TRIAL_AMP_MEAN_DEG},
 }
 
 # NORMAL_TRIAL_DISTRIBUTIONS = {}
@@ -193,6 +202,11 @@ if USE_RAMPED_START:
 
 
 def canonicalize_axes(axis_names: tuple[str, ...]) -> tuple[str, ...]:
+    if isinstance(axis_names, str):
+        raise ValueError(
+            "SWEEP_AXES must be a tuple/list of axis names. For one axis, use "
+            f"('{axis_names}',), not ('{axis_names}')."
+        )
     if not axis_names:
         raise ValueError("Expected at least 1 sweep axis.")
     if len(set(axis_names)) != len(axis_names):

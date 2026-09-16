@@ -40,6 +40,7 @@ METRIC_SPECS: tuple[MetricSpec, ...] = (
     MetricSpec("Freq", ("Frequency_Hz",)),
     MetricSpec("Dist Traversed", ("Distance_Traversed",)),
     MetricSpec("Forward Progress", ("Forward_Progress",)),
+    MetricSpec("Average Velocity", ("Average_Distance_Velocity",)),
     MetricSpec("Lateral Progress", ("Lateral_Drift", "Lateral_Progress")),
     MetricSpec(
         "Instantaneous Forward Progress",
