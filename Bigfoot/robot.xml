@@ -99,7 +99,12 @@
     <material name="footstl_scaled_v4_material" rgba="0.627451 0.627451 0.627451 1"/>
   </asset>
   <actuator>
-    <motor class="Bigfoot" name="hip" joint="hip" ctrlrange="-25.0 25.0"/>
+  <dcmotor class="Bigfoot" name="hip" joint="hip"
+           resistance="0.43"
+           motorconst="0.199 0.189"
+           gear="8"
+           saturation="4 0 0"
+           ctrllimited="true" ctrlrange="-24 24"/>
   </actuator>
   <equality/>
 </mujoco>

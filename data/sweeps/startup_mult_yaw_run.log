@@ -1,0 +1,154 @@
+Startup-mult yaw sweep  amp,freq ∈ [1.00, 2.50] step=0.01  grid=151×151 (22801 cells, 22801 remaining)  duration=20.0s  yaw=1.0 period(s) after startup  min_steps>3  workers=16
+Fixed closed-loop params: amp=45.0° freq=0.524Hz Kp=29.1 Kd=8.2 fx=0.004 fy=-0.023 sam0=1.31 sfm0=1.93
+[   179/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[   358/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[   537/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[   716/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[   895/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1074/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1253/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1432/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1611/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1790/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  1969/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  2148/22801] chunk 179  walked=1 fell=178  wrote data/sweeps/startup_mult_yaw_results.csv
+[  2327/22801] chunk 179  walked=0 fell=179  wrote data/sweeps/startup_mult_yaw_results.csv
+[  2506/22801] chunk 179  walked=1 fell=178  wrote data/sweeps/startup_mult_yaw_results.csv
+[  2685/22801] chunk 179  walked=5 fell=174  wrote data/sweeps/startup_mult_yaw_results.csv
+[  2864/22801] chunk 179  walked=13 fell=166  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3043/22801] chunk 179  walked=21 fell=157  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3221/22801] chunk 178  walked=28 fell=150  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3399/22801] chunk 178  walked=35 fell=143  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3577/22801] chunk 178  walked=39 fell=139  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3755/22801] chunk 178  walked=41 fell=136  wrote data/sweeps/startup_mult_yaw_results.csv
+[  3933/22801] chunk 178  walked=46 fell=132  wrote data/sweeps/startup_mult_yaw_results.csv
+[  4111/22801] chunk 178  walked=26 fell=152  wrote data/sweeps/startup_mult_yaw_results.csv
+[  4289/22801] chunk 178  walked=51 fell=127  wrote data/sweeps/startup_mult_yaw_results.csv
+[  4467/22801] chunk 178  walked=42 fell=135  wrote data/sweeps/startup_mult_yaw_results.csv
+[  4645/22801] chunk 178  walked=12 fell=166  wrote data/sweeps/startup_mult_yaw_results.csv
+[  4823/22801] chunk 178  walked=19 fell=159  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5001/22801] chunk 178  walked=35 fell=143  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5179/22801] chunk 178  walked=32 fell=144  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5357/22801] chunk 178  walked=32 fell=146  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5535/22801] chunk 178  walked=48 fell=130  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5713/22801] chunk 178  walked=19 fell=159  wrote data/sweeps/startup_mult_yaw_results.csv
+[  5891/22801] chunk 178  walked=24 fell=154  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6069/22801] chunk 178  walked=20 fell=158  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6247/22801] chunk 178  walked=24 fell=154  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6425/22801] chunk 178  walked=30 fell=148  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6603/22801] chunk 178  walked=32 fell=146  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6781/22801] chunk 178  walked=30 fell=148  wrote data/sweeps/startup_mult_yaw_results.csv
+[  6959/22801] chunk 178  walked=34 fell=144  wrote data/sweeps/startup_mult_yaw_results.csv
+[  7137/22801] chunk 178  walked=47 fell=130  wrote data/sweeps/startup_mult_yaw_results.csv
+[  7315/22801] chunk 178  walked=40 fell=138  wrote data/sweeps/startup_mult_yaw_results.csv
+[  7493/22801] chunk 178  walked=56 fell=122  wrote data/sweeps/startup_mult_yaw_results.csv
+[  7671/22801] chunk 178  walked=62 fell=116  wrote data/sweeps/startup_mult_yaw_results.csv
+[  7849/22801] chunk 178  walked=57 fell=120  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8027/22801] chunk 178  walked=67 fell=111  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8205/22801] chunk 178  walked=78 fell=100  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8383/22801] chunk 178  walked=97 fell=81  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8561/22801] chunk 178  walked=111 fell=66  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8739/22801] chunk 178  walked=101 fell=77  wrote data/sweeps/startup_mult_yaw_results.csv
+[  8917/22801] chunk 178  walked=110 fell=68  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9095/22801] chunk 178  walked=93 fell=85  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9273/22801] chunk 178  walked=99 fell=79  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9451/22801] chunk 178  walked=102 fell=76  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9629/22801] chunk 178  walked=63 fell=115  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9807/22801] chunk 178  walked=79 fell=99  wrote data/sweeps/startup_mult_yaw_results.csv
+[  9985/22801] chunk 178  walked=75 fell=103  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 10163/22801] chunk 178  walked=59 fell=119  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 10341/22801] chunk 178  walked=59 fell=119  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 10519/22801] chunk 178  walked=66 fell=112  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 10697/22801] chunk 178  walked=67 fell=111  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 10875/22801] chunk 178  walked=52 fell=126  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11053/22801] chunk 178  walked=49 fell=129  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11231/22801] chunk 178  walked=49 fell=129  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11409/22801] chunk 178  walked=47 fell=131  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11587/22801] chunk 178  walked=40 fell=138  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11765/22801] chunk 178  walked=33 fell=145  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 11943/22801] chunk 178  walked=49 fell=129  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 12121/22801] chunk 178  walked=64 fell=114  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 12299/22801] chunk 178  walked=66 fell=112  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 12477/22801] chunk 178  walked=59 fell=119  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 12655/22801] chunk 178  walked=52 fell=126  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 12833/22801] chunk 178  walked=57 fell=121  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13011/22801] chunk 178  walked=93 fell=85  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13189/22801] chunk 178  walked=99 fell=79  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13367/22801] chunk 178  walked=106 fell=72  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13545/22801] chunk 178  walked=113 fell=65  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13723/22801] chunk 178  walked=135 fell=43  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 13901/22801] chunk 178  walked=134 fell=44  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14079/22801] chunk 178  walked=137 fell=40  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14257/22801] chunk 178  walked=138 fell=40  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14435/22801] chunk 178  walked=148 fell=30  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14613/22801] chunk 178  walked=149 fell=29  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14791/22801] chunk 178  walked=158 fell=20  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 14969/22801] chunk 178  walked=163 fell=15  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 15147/22801] chunk 178  walked=169 fell=9  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 15325/22801] chunk 178  walked=171 fell=7  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 15503/22801] chunk 178  walked=172 fell=6  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 15681/22801] chunk 178  walked=170 fell=8  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 15859/22801] chunk 178  walked=173 fell=5  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16037/22801] chunk 178  walked=173 fell=5  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16215/22801] chunk 178  walked=174 fell=4  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16393/22801] chunk 178  walked=170 fell=8  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16571/22801] chunk 178  walked=172 fell=6  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16749/22801] chunk 178  walked=172 fell=6  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 16927/22801] chunk 178  walked=173 fell=5  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17105/22801] chunk 178  walked=168 fell=10  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17283/22801] chunk 178  walked=171 fell=7  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17461/22801] chunk 178  walked=175 fell=3  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17639/22801] chunk 178  walked=164 fell=14  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17817/22801] chunk 178  walked=167 fell=11  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 17995/22801] chunk 178  walked=172 fell=6  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 18173/22801] chunk 178  walked=171 fell=7  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 18351/22801] chunk 178  walked=170 fell=8  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 18529/22801] chunk 178  walked=172 fell=6  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 18707/22801] chunk 178  walked=169 fell=9  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 18885/22801] chunk 178  walked=174 fell=4  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19063/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19241/22801] chunk 178  walked=175 fell=3  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19419/22801] chunk 178  walked=175 fell=3  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19597/22801] chunk 178  walked=175 fell=3  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19775/22801] chunk 178  walked=174 fell=4  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 19953/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 20131/22801] chunk 178  walked=177 fell=1  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 20309/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 20487/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 20665/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 20843/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21021/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21199/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21377/22801] chunk 178  walked=176 fell=2  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21555/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21733/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 21911/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 22089/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 22267/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 22445/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 22623/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+[ 22801/22801] chunk 178  walked=178 fell=0  wrote data/sweeps/startup_mult_yaw_results.csv
+Saved plot → data/sweeps/startup_mult_yaw.png
+Saved distance plot → data/sweeps/startup_mult_distance.png
+{
+  "n_trials": 22801,
+  "n_fell": 10612,
+  "n_walked": 12180,
+  "n_survived_no_walk": 9,
+  "best_low_yaw": {
+    "start_amp_mult": 1.37,
+    "start_freq_mult": 1.87,
+    "abs_yaw_deg": 0.002810238760730499,
+    "yaw_delta_deg": 0.002810238760730499,
+    "alternating_steps": 10,
+    "distance_m": 6.720394487010914
+  },
+  "best_far": {
+    "start_amp_mult": 1.04,
+    "start_freq_mult": 1.27,
+    "distance_m": 9.095440268307,
+    "forward_m": -0.7460945805131853,
+    "abs_yaw_deg": 1.0274461187681823,
+    "alternating_steps": 5
+  }
+}

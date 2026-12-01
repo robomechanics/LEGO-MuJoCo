@@ -17,6 +17,8 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
+from test_sim_sweep import hip_ctrl, offset_feet
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # USER PARAMETERS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -27,7 +29,6 @@ JOINT_NAME = "hip"
 
 KP = 45.0
 KD = 7.0
-TORQUE_LIMIT = 25.0
 
 SETTLE_S = 100.0
 AVG_WINDOW_S = 4.0  # only average the last N seconds (true rest pose)
@@ -44,27 +45,20 @@ LEFT_FOOT_GEOMS = ("left_foot_1", "left_foot_1_col", "left_foot_2", "left_foot_2
 
 
 def apply_foot_offsets(model: mujoco.MjModel, foot_x: float, foot_y: float) -> None:
-    """Shift named foot geoms + parent body CoMs (sweep / closedloop convention)."""
-    delta_right_geom = np.array([foot_x, foot_y, 0.0], dtype=float)
-    delta_left_geom = np.array([0.0, -foot_y, foot_x], dtype=float)
-    delta_right_body = np.array([foot_x, foot_y, 0.0], dtype=float)
-    delta_left_body = np.array([-foot_x, foot_y, 0.0], dtype=float)
-
-    motor_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "motor")
-    arm_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "simplified_motor___arm_rod")
-    if motor_id != -1:
-        model.body_ipos[motor_id] = model.body_ipos[motor_id] + delta_right_body
-    if arm_id != -1:
-        model.body_ipos[arm_id] = model.body_ipos[arm_id] + delta_left_body
-
-    for name in RIGHT_FOOT_GEOMS:
-        gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)
-        if gid != -1:
-            model.geom_pos[gid] = model.geom_pos[gid] + delta_right_geom
-    for name in LEFT_FOOT_GEOMS:
-        gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)
-        if gid != -1:
-            model.geom_pos[gid] = model.geom_pos[gid] + delta_left_geom
+    """Shift foot geoms; parent body CoMs/inertia move with the foot (test_sim_sweep.offset_feet)."""
+    offset_feet(
+        model, foot_x, foot_y,
+        original_geom_pos={
+            name: model.geom_pos[gid].copy()
+            for name in (*RIGHT_FOOT_GEOMS, *LEFT_FOOT_GEOMS)
+            if (gid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)) != -1
+        },
+        original_body={
+            bid: (model.body_ipos[bid].copy(), model.body_inertia[bid].copy(), model.body_iquat[bid].copy())
+            for name in ("motor", "simplified_motor___arm_rod")
+            if (bid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)) != -1
+        },
+    )
 
 
 def quat_to_rpy(quat_wxyz: np.ndarray) -> np.ndarray:
@@ -159,7 +153,7 @@ def estimate_settle_quats(
         pos = data.qpos[qpos_idx]
         vel = data.qvel[qvel_idx]
         tau = kp * (0.0 - pos) + kd * (0.0 - vel)
-        data.ctrl[0] = float(np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT))
+        data.ctrl[0] = hip_ctrl(model, tau, vel)
         mujoco.mj_step(model, data)
         # Only keep the trailing rest window — averaging t=0..T mixes in the fall-in lean.
         if data.time >= avg_start_t:

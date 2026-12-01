@@ -1,0 +1,28 @@
+{
+  "n_trials": 22801,
+  "n_fell": 10612,
+  "n_walked": 12180,
+  "n_survived_no_walk": 9,
+  "yaw_vmin_deg": 0.002810238760730499,
+  "yaw_vmax_deg": 49.032650855251944,
+  "plot": "data/sweeps/startup_mult_yaw.png",
+  "best_low_yaw": {
+    "start_amp_mult": 1.37,
+    "start_freq_mult": 1.87,
+    "abs_yaw_deg": 0.002810238760730499,
+    "yaw_delta_deg": 0.002810238760730499,
+    "alternating_steps": 10,
+    "distance_m": 6.720394487010914
+  },
+  "distance_plot": "data/sweeps/startup_mult_distance.png",
+  "distance_vmin_m": 0.9421491651265509,
+  "distance_vmax_m": 9.095440268307,
+  "best_far": {
+    "start_amp_mult": 1.04,
+    "start_freq_mult": 1.27,
+    "distance_m": 9.095440268307,
+    "forward_m": -0.7460945805131853,
+    "abs_yaw_deg": 1.0274461187681823,
+    "alternating_steps": 5
+  }
+}

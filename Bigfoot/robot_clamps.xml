@@ -1,0 +1,102 @@
+<mujoco model="Bigfoot">
+  <compiler angle="radian" meshdir="assets" autolimits="true" />
+  <default>
+    <default class="Bigfoot">
+      <joint frictionloss="0.1" armature="0.005" />
+      <motor ctrllimited="true" ctrlrange="-25 25" />
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="collision">
+        <geom group="3" />
+      </default>
+    </default>
+  </default>
+  <worldbody>
+    
+    <body name="motor" pos="0 0 1.2" quat="0.95118426 -0.07896173 -0.02460767 0.29733485" childclass="Bigfoot">
+      <freejoint name="motor_freejoint" />
+      <inertial pos="0.0790117 0.0103396 -0.152371" mass="3.3" fullinertia="0.175667 0.27811 0.140169 0.00315306 0.0983947 -0.00581926" />
+      
+      <geom type="mesh" class="visual" pos="-0.30932 -5.55112e-17 2.77556e-17" quat="0.5 0.5 0.5 0.5" mesh="simplified_motor___arm_rod" material="simplified_motor___arm_rod_material" />
+      <geom type="mesh" class="collision" pos="-0.30932 -5.55112e-17 2.77556e-17" quat="0.5 0.5 0.5 0.5" mesh="simplified_motor___arm_rod" material="simplified_motor___arm_rod_material" />
+      
+      <geom type="mesh" class="visual" pos="-1.66533e-16 0.0535 0.0992" quat="0 1 0 0" mesh="raspberry_pi___battery___motor_cover" material="raspberry_pi___battery___motor_cover_material" />
+      <geom type="mesh" class="collision" pos="-1.66533e-16 0.0535 0.0992" quat="0 1 0 0" mesh="raspberry_pi___battery___motor_cover" material="raspberry_pi___battery___motor_cover_material" />
+      
+      <geom type="mesh" class="visual" pos="0.320432 2.77556e-17 0.0095" quat="6.93889e-17 8.78706e-19 6.50521e-17 1" mesh="arm_rod" material="arm_rod_material" />
+      <geom type="mesh" class="collision" pos="0.320432 2.77556e-17 0.0095" quat="6.93889e-17 8.78706e-19 6.50521e-17 1" mesh="arm_rod" material="arm_rod_material" />
+      
+      <geom type="mesh" class="visual" pos="-0.045 2.77556e-17 -0.3093" quat="1 -9.01669e-17 3.33067e-16 9.71445e-17" mesh="exo_hip_rod" material="exo_hip_rod_material" />
+      <geom type="mesh" class="collision" pos="-0.045 2.77556e-17 -0.3093" quat="1 -9.01669e-17 3.33067e-16 9.71445e-17" mesh="exo_hip_rod" material="exo_hip_rod_material" />
+      
+      <geom type="mesh" class="visual" pos="-0.045 1.38778e-17 -0.3443" quat="1 -6.49274e-17 -0 -1.04083e-16" mesh="hip_inner_right" material="hip_inner_right_material" />
+      <geom type="mesh" class="collision" pos="-0.045 1.38778e-17 -0.3443" quat="1 -6.49274e-17 -0 -1.04083e-16" mesh="hip_inner_right" material="hip_inner_right_material" />
+      
+      <geom type="mesh" class="visual" pos="-0.025 0 2.77556e-17" quat="0.707107 0 0.707107 1.11022e-16" mesh="motor" material="motor_material" />
+      <geom type="mesh" class="collision" pos="-0.025 0 2.77556e-17" quat="0.707107 0 0.707107 1.11022e-16" mesh="motor" material="motor_material" />
+      
+      <geom type="mesh" class="visual" pos="0.320432 5.55112e-17 -0.4495" quat="0.707107 -4.55707e-17 -5.0307e-17 -0.707107" mesh="battery_model" material="battery_model_material" />
+      <geom type="mesh" class="collision" pos="0.320432 5.55112e-17 -0.4495" quat="0.707107 -4.55707e-17 -5.0307e-17 -0.707107" mesh="battery_model" material="battery_model_material" />
+      
+      <body name="stator_leg" pos="-0.179 0 0"><joint name="stator_clamp" type="hinge" axis="1 0 0" stiffness="40" damping="0.5" frictionloss="0" armature="0" /><geom type="mesh" class="visual" pos="-0.000383 4.16334e-17 -0.9239" quat="1 -6.42713e-17 1.11022e-16 2.08167e-17" mesh="cf_rod___leg" material="cf_rod___leg_material" mass="0" />
+      <geom type="mesh" class="collision" pos="-0.000383 4.16334e-17 -0.9239" quat="1 -6.42713e-17 1.11022e-16 2.08167e-17" mesh="cf_rod___leg" material="cf_rod___leg_material" mass="0.33" />
+      
+      <geom name="right_foot_1" type="mesh" class="visual" pos="-0.029871 0.0274398 -0.9239" quat="6.46484e-17 1 1.06661e-17 9.04496e-18" mesh="footstl_scaled_v4_mirrored" material="footstl_scaled_v4_mirrored_material" mass="0" />
+      <geom name="right_foot_1_col" type="mesh" class="collision" pos="-0.029871 0.0274398 -0.9239" quat="6.46484e-17 1 1.06661e-17 9.04496e-18" mesh="footstl_scaled_v4_mirrored" material="footstl_scaled_v4_mirrored_material" mass="1.13" />
+      
+      </body><body name="simplified_motor___arm_rod" pos="0.025 4.26644e-18 6.83537e-18" quat="3.62575e-16 -0.707107 -4.44089e-16 0.707107">
+        
+        <joint axis="0 0 1" name="hip" type="hinge" />
+        <inertial pos="0.279869 -0.00102974 0.158029" mass="1.96" fullinertia="0.122687 0.181954 0.0924657 0.00125852 -0.0651502 -0.000725309" />
+        
+        <geom type="mesh" class="visual" pos="0.3443 6.34483e-17 -0.02" quat="8.11852e-17 0.707107 0 -0.707107" mesh="hip_inner_right" material="hip_inner_right_material" />
+        <geom type="mesh" class="collision" pos="0.3443 6.34483e-17 -0.02" quat="8.11852e-17 0.707107 0 -0.707107" mesh="hip_inner_right" material="hip_inner_right_material" />
+        
+        <geom type="mesh" class="visual" pos="-0.0095 -1.15648e-18 0.345432" quat="7.23671e-17 -0.707107 0 0.707107" mesh="arm_rod" material="arm_rod_material" />
+        <geom type="mesh" class="collision" pos="-0.0095 -1.15648e-18 0.345432" quat="7.23671e-17 -0.707107 0 0.707107" mesh="arm_rod" material="arm_rod_material" />
+        
+        <geom type="mesh" class="visual" pos="5.94935e-19 5.78241e-19 -0.28432" quat="1 -0 -0 2.2693e-16" mesh="simplified_motor___arm_rod" material="simplified_motor___arm_rod_material" />
+        <geom type="mesh" class="collision" pos="5.94935e-19 5.78241e-19 -0.28432" quat="1 -0 -0 2.2693e-16" mesh="simplified_motor___arm_rod" material="simplified_motor___arm_rod_material" />
+        
+        <geom type="mesh" class="visual" pos="0.4495 -8.02736e-17 0.345432" quat="0.5 0.5 -0.5 -0.5" mesh="battery_model" material="battery_model_material" />
+        <geom type="mesh" class="collision" pos="0.4495 -8.02736e-17 0.345432" quat="0.5 0.5 -0.5 -0.5" mesh="battery_model" material="battery_model_material" />
+        
+        <geom type="mesh" class="visual" pos="0.3093 5.53225e-17 -0.02" quat="6.05456e-17 0.707107 1.11022e-16 -0.707107" mesh="exo_hip_rod" material="exo_hip_rod_material" />
+        <geom type="mesh" class="collision" pos="0.3093 5.53225e-17 -0.02" quat="6.05456e-17 0.707107 1.11022e-16 -0.707107" mesh="exo_hip_rod" material="exo_hip_rod_material" />
+      <body name="rotor_leg" pos="0 0 -0.154"><joint name="rotor_clamp" type="hinge" axis="0 0 1" stiffness="40" damping="0.5" frictionloss="0" armature="0" /><geom type="mesh" class="visual" pos="0.9239 2.03484e-16 -0.000383" quat="1.19221e-16 0.707107 1.11022e-16 -0.707107" mesh="cf_rod___leg" material="cf_rod___leg_material" mass="0" />
+        <geom type="mesh" class="collision" pos="0.9239 2.03484e-16 -0.000383" quat="1.19221e-16 0.707107 1.11022e-16 -0.707107" mesh="cf_rod___leg" material="cf_rod___leg_material" mass="0.33" />
+        
+        <geom name="left_foot_1" type="mesh" class="visual" pos="0.9239 -0.0274398 -0.029871" quat="0.707107 7.13756e-17 -0.707107 2.22045e-16" mesh="footstl_scaled_v4" material="footstl_scaled_v4_material" mass="0" />
+        <geom name="left_foot_1_col" type="mesh" class="collision" pos="0.9239 -0.0274398 -0.029871" quat="0.707107 7.13756e-17 -0.707107 2.22045e-16" mesh="footstl_scaled_v4" material="footstl_scaled_v4_material" mass="1.13" />
+        
+        </body></body>
+    </body>
+  </worldbody>
+  <asset>
+    <mesh file="footstl_scaled_v4_mirrored.stl" />
+    <mesh file="raspberry_pi___battery___motor_cover.stl" />
+    <mesh file="motor.stl" />
+    <mesh file="battery_model.stl" />
+    <mesh file="simplified_motor___arm_rod.stl" />
+    <mesh file="arm_rod.stl" />
+    <mesh file="footstl_scaled_v4.stl" />
+    <mesh file="hip_inner_right.stl" />
+    <mesh file="exo_hip_rod.stl" />
+    <mesh file="cf_rod___leg.stl" />
+    <material name="simplified_motor___arm_rod_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="cf_rod___leg_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="raspberry_pi___battery___motor_cover_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="footstl_scaled_v4_mirrored_material" rgba="0.627451 0.627451 0.627451 1" />
+    <material name="arm_rod_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="exo_hip_rod_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="hip_inner_right_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="motor_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="battery_model_material" rgba="0.615686 0.811765 0.929412 1" />
+    <material name="footstl_scaled_v4_material" rgba="0.627451 0.627451 0.627451 1" />
+  </asset>
+  <actuator>
+  <dcmotor class="Bigfoot" name="hip" joint="hip" resistance="0.43" motorconst="0.199 0.189" gear="8" saturation="4 0 0" ctrllimited="true" ctrlrange="-24 24" />
+  </actuator>
+  <equality />
+</mujoco>

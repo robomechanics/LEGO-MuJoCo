@@ -117,12 +117,10 @@ def run_trial(
             params["Kp"] * ramp * (target_pos_rad - current_pos)
             + params["Kd"] * ramp * (target_vel_rad - current_vel)
         )
-        tau = np.clip(tau, -sweep.TORQUE_LIMIT, sweep.TORQUE_LIMIT)
-        energy_used += abs(tau * current_vel) * ctx.model.opt.timestep
-
         cmd_buffer.append(tau)
-        ctx.data.ctrl[0] = cmd_buffer.pop(0)
+        ctx.data.ctrl[0] = sweep.hip_ctrl(ctx.model, cmd_buffer.pop(0), current_vel)
         mujoco.mj_step(ctx.model, ctx.data)
+        energy_used += abs(ctx.data.qfrc_actuator[ctx.qvel_idx] * current_vel) * ctx.model.opt.timestep
         maybe_record_frame()
 
         if sweep.check_has_fallen(ctx, fall_state=fall_state, dt=dt):

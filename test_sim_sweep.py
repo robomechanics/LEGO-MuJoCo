@@ -26,7 +26,6 @@ def vprint(*args, verbose: bool = True, **kwargs) -> None:
 
 JOINT_NAME = "hip"
 TORSO_BODY_NAME = "motor"
-TORQUE_LIMIT = 25.0
 T_WAIT = 3.0
 USE_RAMP = False
 RAMP_TIME = 1.0
@@ -111,6 +110,7 @@ class SimulationContext:
     original_geom_pos: dict[str, np.ndarray]
     foot_parent_body_ids: tuple[int, ...]
     original_body_ipos: dict[int, np.ndarray]
+    original_body_inertia: dict[int, tuple[np.ndarray, np.ndarray]]
     debug_geom_id: int
     foot_collision_geom_ids: dict[str, tuple[int, ...]]
 
@@ -151,6 +151,9 @@ def load_simulation(model_xml_path: str | Path) -> SimulationContext:
             foot_parent_body_ids.add(model.geom_bodyid[geom_id])
 
     original_body_ipos = {bid: model.body_ipos[bid].copy() for bid in foot_parent_body_ids}
+    original_body_inertia = {
+        bid: (model.body_inertia[bid].copy(), model.body_iquat[bid].copy()) for bid in foot_parent_body_ids
+    }
     debug_geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "right_foot_3_col")
     foot_collision_geom_ids = {
         "right": tuple(
@@ -182,6 +185,7 @@ def load_simulation(model_xml_path: str | Path) -> SimulationContext:
         original_geom_pos=original_geom_pos,
         foot_parent_body_ids=tuple(sorted(foot_parent_body_ids)),
         original_body_ipos=original_body_ipos,
+        original_body_inertia=original_body_inertia,
         debug_geom_id=debug_geom_id,
         foot_collision_geom_ids=foot_collision_geom_ids,
     )
@@ -256,7 +260,7 @@ def settle_spawn_orientation(
         pos = ctx.data.qpos[ctx.qpos_idx]
         vel = ctx.data.qvel[ctx.qvel_idx]
         tau = kp * (0.0 - pos) + kd * (0.0 - vel)
-        ctx.data.ctrl[0] = float(np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT))
+        ctx.data.ctrl[0] = hip_ctrl(ctx.model, tau, vel)
         mujoco.mj_step(ctx.model, ctx.data)
         if ctx.data.time >= avg_start_t:
             free_quats.append(ctx.data.qpos[3:7].copy())
@@ -278,32 +282,90 @@ def settle_spawn_orientation(
     return mean_free
 
 
-def apply_foot_offsets(ctx: SimulationContext, foot_x: float, foot_y: float) -> None:
+FOOT_MASS_KG = 1.13  # each foot, as weighed (ICRA analysis mass model)
+
+
+def foot_deltas(foot_x: float, foot_y: float, foot_z: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Geom shifts in each foot's parent-body frame: (right on "motor", left on the hip child)."""
+    return np.array([foot_x, foot_y, foot_z]), np.array([foot_z, -foot_y, foot_x])
+
+
+def _parallel(d: np.ndarray) -> np.ndarray:
+    return float(d @ d) * np.eye(3) - np.outer(d, d)
+
+
+def offset_feet(
+    model: mujoco.MjModel,
+    foot_x: float,
+    foot_y: float,
+    foot_z: float = 0.0,
+    *,
+    original_geom_pos: dict[str, np.ndarray],
+    original_body: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]],
+) -> None:
+    """Move the foot geoms and carry the foot's mass with them.
+
+    Each foot is FOOT_MASS_KG of its parent body's lumped inertial, so the body COM moves by
+    (FOOT_MASS_KG / body mass) times the foot's shift, in the same body frame as that foot,
+    and the body inertia takes the matching parallel-axis change (foot treated as rigidly
+    translated). original_* are the unshifted values, so repeated calls do not accumulate.
+    original_body: body id -> (ipos, principal inertia, iquat).
     """
-    Applies foot offsets by correcting geoms and body centers of mass.
-    """
-    delta_right_geom = np.array([foot_x, foot_y, 0.0])
-    delta_left_geom = np.array([0.0, -foot_y, foot_x])
-
-    delta_right_body = np.array([foot_x, foot_y, 0.0])
-    delta_left_body = np.array([-foot_x, foot_y, 0.0])
-
-    for bid in ctx.foot_parent_body_ids:
-        body_name = mujoco.mj_id2name(ctx.model, mujoco.mjtObj.mjOBJ_BODY, bid)
-        if body_name == "motor":
-            ctx.model.body_ipos[bid] = ctx.original_body_ipos[bid] + delta_right_body
-        elif body_name == "simplified_motor___arm_rod":
-            ctx.model.body_ipos[bid] = ctx.original_body_ipos[bid] + delta_left_body
-
+    delta_right, delta_left = foot_deltas(foot_x, foot_y, foot_z)
+    moved: dict[int, tuple[np.ndarray, np.ndarray]] = {}  # body -> (foot pos, delta)
     for name in FOOT_GEOM_NAMES:
-        geom_id = mujoco.mj_name2id(ctx.model, mujoco.mjtObj.mjOBJ_GEOM, name)
+        geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)
         if geom_id == -1:
             continue
-        if "right" in name.lower():
-            ctx.model.geom_pos[geom_id] = ctx.original_geom_pos[name] + delta_right_geom
-        else:
-            ctx.model.geom_pos[geom_id] = ctx.original_geom_pos[name] + delta_left_geom
+        delta = delta_right if "right" in name.lower() else delta_left
+        model.geom_pos[geom_id] = original_geom_pos[name] + delta
+        moved.setdefault(int(model.geom_bodyid[geom_id]), (original_geom_pos[name], delta))
 
+    for bid, (ipos, inertia, iquat) in original_body.items():
+        if bid not in moved:
+            continue
+        p, delta = moved[bid]
+        mass = float(model.body_mass[bid])
+        R = np.zeros(9)
+        mujoco.mju_quat2Mat(R, iquat)
+        R = R.reshape(3, 3)
+        I_old = R @ np.diag(inertia) @ R.T  # about the old COM, body frame
+        c_new = ipos + (FOOT_MASS_KG / mass) * delta
+        I_c_old = I_old + FOOT_MASS_KG * (_parallel(p + delta - ipos) - _parallel(p - ipos))
+        I_new = I_c_old - mass * _parallel(c_new - ipos)
+        vals, vecs = np.linalg.eigh(I_new)
+        if np.linalg.det(vecs) < 0:
+            vecs[:, 0] = -vecs[:, 0]
+        q = np.zeros(4)
+        mujoco.mju_mat2Quat(q, vecs.flatten())
+        model.body_ipos[bid] = c_new
+        model.body_inertia[bid] = vals
+        model.body_iquat[bid] = q
+
+
+def hip_ctrl(model: mujoco.MjModel, tau_hip: float, hip_vel: float) -> float:
+    """Hip torque command (N m at the joint) -> ctrl for the hip actuator.
+
+    Bigfoot/robot.xml's hip is a <dcmotor>: ctrl is the winding voltage and MuJoCo applies
+    tau = gear * K/R * (V - K * gear * hip_vel). This inverts it, as the MIT driver's current
+    loop does (drive the current, cancel back-EMF). The torque limit and the supply clamp are
+    the model's own (saturation, motor side; ctrlrange). A plain <motor> takes torque: tau/gear.
+    """
+    gear = float(model.actuator_gear[0, 0])
+    if model.actuator_gaintype[0] != mujoco.mjtGain.mjGAIN_DCMOTOR:
+        return float(tau_hip / gear)
+    R, K = model.actuator_gainprm[0, 0], model.actuator_gainprm[0, 1]
+    return float(R * (tau_hip / gear) / K + K * gear * hip_vel)
+
+
+def apply_foot_offsets(ctx: SimulationContext, foot_x: float, foot_y: float) -> None:
+    """Applies foot offsets, moving each parent body's COM and inertia with its foot."""
+    offset_feet(
+        ctx.model, foot_x, foot_y,
+        original_geom_pos=ctx.original_geom_pos,
+        original_body={bid: (ctx.original_body_ipos[bid], *ctx.original_body_inertia[bid])
+                       for bid in ctx.foot_parent_body_ids},
+    )
     mujoco.mj_setConst(ctx.model, ctx.data)
     mujoco.mj_forward(ctx.model, ctx.data)
 
@@ -563,13 +625,12 @@ def run_single_trial(ctx: SimulationContext, params: dict, verbose: bool = True)
             replay_params["Kp"] * ramp * (target_pos_rad - current_pos)
             + replay_params["Kd"] * ramp * (target_vel_rad - current_vel)
         )
-        tau = np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT)
-        energy_used += abs(tau * current_vel) * ctx.model.opt.timestep
-
         cmd_buffer.append(tau)
-        ctx.data.ctrl[0] = cmd_buffer.pop(0)
+        ctx.data.ctrl[0] = hip_ctrl(ctx.model, cmd_buffer.pop(0), current_vel)
 
         mujoco.mj_step(ctx.model, ctx.data)
+        # energy from the torque the motor actually delivered (after the model's limit)
+        energy_used += abs(ctx.data.qfrc_actuator[ctx.qvel_idx] * current_vel) * ctx.model.opt.timestep
 
         analysis_due = (step_idx % ANALYSIS_STRIDE) == 0
         if analysis_due:

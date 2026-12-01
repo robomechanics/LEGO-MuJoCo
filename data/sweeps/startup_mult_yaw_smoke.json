@@ -1,0 +1,50 @@
+{
+  "n_trials": 4,
+  "n_fell": 0,
+  "n_walked": 4,
+  "n_survived_no_walk": 0,
+  "yaw_vmin_deg": 7.543421854340465,
+  "yaw_vmax_deg": 8.858504875479355,
+  "plot": "data/sweeps/startup_mult_yaw_smoke.png",
+  "best_low_yaw": {
+    "start_amp_mult": 1.3,
+    "start_freq_mult": 1.92,
+    "abs_yaw_deg": 7.543421854340465,
+    "yaw_delta_deg": 7.543421854340465,
+    "alternating_steps": 10,
+    "distance_m": 6.4605341490661194
+  },
+  "distance_plot": "data/sweeps/startup_mult_distance_smoke.png",
+  "distance_vmin_m": 6.4605341490661194,
+  "distance_vmax_m": 6.905854535694644,
+  "best_far": {
+    "start_amp_mult": 1.3,
+    "start_freq_mult": 1.93,
+    "distance_m": 6.905854535694644,
+    "forward_m": 4.979765921367657,
+    "abs_yaw_deg": 8.426572914042566,
+    "alternating_steps": 10
+  },
+  "csv": "data/sweeps/startup_mult_yaw_smoke.csv",
+  "amp_values": [
+    1.3,
+    1.31
+  ],
+  "freq_values": [
+    1.92,
+    1.93
+  ],
+  "step": 0.01,
+  "duration_s": 20.0,
+  "yaw_periods": 1.0,
+  "min_steps": 3,
+  "fixed": {
+    "Kp": 29.1,
+    "Kd": 8.2,
+    "amp_deg": 45.0,
+    "freq_hz": 0.524,
+    "foot_x": 0.004,
+    "foot_y": -0.023,
+    "t_wait": 3.0
+  }
+}

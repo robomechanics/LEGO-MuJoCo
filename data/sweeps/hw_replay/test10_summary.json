@@ -1,0 +1,34 @@
+{
+  "test": "Test10",
+  "log": {
+    "rest_rad": -0.23556115053025017,
+    "t_onset_s": 4.01,
+    "freq_hz": 0.524697816412943,
+    "realized_amp_rad": 0.6000610360875873,
+    "realized_amp_sd_rad": 0.00391244973997977,
+    "center_rad": 0.0394308223076108,
+    "startup_peak_rad": 0.5283436331731135
+  },
+  "sine_input": {
+    "leg_amp_rad": 0.7853981633974483,
+    "freq_hz": 0.524697816412943,
+    "start_amp_mult": 1.7,
+    "start_freq_mult": 1.93
+  },
+  "sim_sine": {
+    "fell": true,
+    "time_to_fall_s": 16.77199999999992,
+    "walk_time_s": 16.77199999999992,
+    "velocity_mps": 0.5188085222343255,
+    "lateral_mps": 0.17886591447784103,
+    "sim_realized_amp_deg": 41.52698230163756
+  },
+  "sim_log": {
+    "fell": false,
+    "time_to_fall_s": NaN,
+    "walk_time_s": 20.0,
+    "velocity_mps": 0.3720890341304498,
+    "lateral_mps": 0.08487020490169031,
+    "sim_realized_amp_deg": 32.65058709895976
+  }
+}

@@ -1,0 +1,27 @@
+Onshape->URDF alignment refit: max COM residual 0.00 mm
+Inertia convention check, merged about COM (Onshape frame) diag: [1.3681 1.6265 0.4423] vs onshape_export/bigfoot.urdf 1.36809 1.62654 0.442327
+
+Frame: x = axle (toward stator foot), y = forward, z = up; origin on the axle. Inertia about each body's own COM; I_axle about the hip axle.
+
+                mass   com_x   com_y   com_z     Ixx     Iyy     Izz     Ixy     Ixz     Iyz  I_axle
+stator   hw    4.5501 -0.0116  0.0119 -0.3828  0.8070  0.9336  0.2176  0.0031  0.1380 -0.0181  1.4745
+stator   sim   4.7600  0.0051 -0.0071 -0.3694  0.7926  0.9477  0.2492  0.0005  0.1004  0.0133  1.4425
+
+rotor    hw    3.5288  0.0139  0.0005 -0.5204  0.5232  0.6553  0.2218  0.0002 -0.1422  0.0056  1.4788
+rotor    sim   3.4200 -0.0071 -0.0004 -0.5275  0.4841  0.6404  0.2456 -0.0006 -0.0966 -0.0008  1.4358
+
+whole    hw    8.0788 -0.0005  0.0069 -0.4429  1.3681  1.6278  0.4410  0.0038  0.0028 -0.0156  2.9534
+whole    sim   8.1800 -0.0000 -0.0043 -0.4355  1.3265  1.6381  0.4951  0.0000  0.0000  0.0146  2.8783
+
+Foot COM / sole (frame coords, m; radius = sole curvature radius near the lowest point)
+  stator hw  foot com (+0.1934, -0.0004, -0.9840)  bottom_z -1.0546  bottom_x +0.0668  bottom_y -0.0001  length_y +0.6679  width_x +0.2400  radius_y +0.8417  radius_x +3.6847
+  stator sim foot com (+0.1998, +0.0000, -0.9749)  bottom_z -1.0457  bottom_x +0.0865  bottom_y -0.0004  length_y +0.6670  width_x +0.2400  radius_y +0.8424  radius_x +3.6838
+  rotor  hw  foot com (-0.1934, +0.0004, -0.9849)  bottom_z -1.0556  bottom_x -0.0668  bottom_y +0.0007  length_y +0.6679  width_x +0.2400  radius_y +0.8417  radius_x +3.6848
+  rotor  sim foot com (-0.1998, -0.0000, -0.9749)  bottom_z -1.0457  bottom_x -0.0865  bottom_y -0.0004  length_y +0.6670  width_x +0.2400  radius_y +0.8424  radius_x +3.6838
+
+Standing pose (deg; hardware = median over takes, mocap; sim = settled spawn)
+  hardware 40amp: body_pitch +12.27  Lhip_pitch +14.20  Rhip_pitch +11.03  hip_split +3.65  body_roll +0.67
+  hardware 43amp: body_pitch +12.26  Lhip_pitch +13.79  Rhip_pitch +10.71  hip_split +2.72  body_roll +0.49
+  hardware 45amp: body_pitch +9.13  Lhip_pitch +10.53  Rhip_pitch +7.75  hip_split +3.01  body_roll +0.52
+  sim (no foot offsets): body_pitch -2.590  stator_pitch -2.612  rotor_pitch -2.568  hip_split -0.044  body_roll +0.041  hip_deg -0.044  com_height +0.539
+  sim (foot offsets +0.004/-0.023): body_pitch -7.218  stator_pitch -7.244  rotor_pitch -7.193  hip_split -0.051  body_roll +0.034  hip_deg -0.051  com_height +0.533

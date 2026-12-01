@@ -9,6 +9,8 @@ import numpy as np
 import time
 import pickle as pkl
 
+from test_sim_sweep import FOOT_GEOM_NAMES, foot_deltas, hip_ctrl, offset_feet
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI — video recording
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -57,16 +59,22 @@ VIDEO_HEIGHT = int(ARGS.height)
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # ── Motor / control ───────────────────────────────────────────────────────────
-KP           = 29.1
-KD           = 8.2
-TORQUE_LIMIT = 25.0       # Nm — matches MIT_Params T_max and gear in XML
+KP           = 29.2
+KD           = 5.0    # motorwave.py requests 8.1; the MIT protocol clamps Kd to 0-5
 
 # ── Trajectory ────────────────────────────────────────────────────────────────
 HIP_OMEGA       = 0.524 * 2 * np.pi
 LEG_AMP_DEG     = 45
 T_WAIT          = 3.0
-START_FREQ_MULT = 1.93
-START_AMP_MULT  = 1.31
+START_FREQ_MULT = 1.96   # motorwave.py calculate_sine_reference defaults
+START_AMP_MULT  = 1.28
+
+# ── Floor / foot contact ──────────────────────────────────────────────────────
+# Set on every collision geom. Stable walking region found with the hardware drive:
+# mu 1.3-1.6 with torsional friction 0.015-0.03 (condim 4); condim 3 has no torsion.
+FLOOR_MU            = 1.5    # sliding friction
+CONTACT_CONDIM      = 4      # 3 = sliding only, 4 = + torsional
+TORSIONAL_FRICTION  = 0.02   # resistance to a planted foot spinning in place (a contact radius, m)
 
 # FOOT OFFSETS — Bigfoot single-piece STLs (right_foot_1 / left_foot_1)
 # Same mapping as test_sim_sweep.apply_foot_offsets.
@@ -89,8 +97,9 @@ FOOT_Z = 0.0
 USE_RAMP  = False
 RAMP_TIME = 2.0
 
-# ── CAN latency simulation ────────────────────────────────────────────────────
-CMD_DELAY_STEPS = 1
+# ── CAN command rate ──────────────────────────────────────────────────────────
+# motorwave.py sends a new MIT command at 100 Hz; the driver holds it until the next.
+CMD_PERIOD = 0.010  # s
 
 # Automatic stance stabilizer: hold hip at 0 with PD, average freejoint lean,
 # yaw-lock, then hard-reset and start the gait at t=0.
@@ -108,41 +117,29 @@ data  = mujoco.MjData(model)
 motor_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "motor")
 arm_id   = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "simplified_motor___arm_rod")
 
-# Bigfoot CAD export: one visual + one collision geom per foot.
-RIGHT_FOOT_GEOMS = ("right_foot_1", "right_foot_1_col")
-LEFT_FOOT_GEOMS  = ("left_foot_1", "left_foot_1_col")
+# Floor/foot contact: MuJoCo uses the larger value of the two geoms in a contact,
+# so every collision geom (floor included) gets the same friction.
+for gid in range(model.ngeom):
+    if model.geom_contype[gid] or model.geom_conaffinity[gid]:
+        model.geom_friction[gid, 0] = FLOOR_MU
+        model.geom_friction[gid, 1] = TORSIONAL_FRICTION
+        model.geom_condim[gid] = CONTACT_CONDIM
 
-delta_right_geom = np.array([FOOT_X, FOOT_Y, FOOT_Z], dtype=float)
-delta_left_geom  = np.array([FOOT_Z, -FOOT_Y, FOOT_X], dtype=float)
-# Parent-body CoM shifts (world-ish on motor; mirrored lateral on arm link).
-delta_right_body = np.array([FOOT_X, FOOT_Y, FOOT_Z], dtype=float)
-delta_left_body  = np.array([-FOOT_X, FOOT_Y, FOOT_Z], dtype=float)
-
-original_geom_pos = {
-    name: model.geom_pos[gid].copy()
-    for name in (*RIGHT_FOOT_GEOMS, *LEFT_FOOT_GEOMS)
-    if (gid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)) != -1
-}
-original_body_ipos = {
-    bid: model.body_ipos[bid].copy()
-    for bid in (motor_id, arm_id)
-    if bid != -1
-}
-
-for name in RIGHT_FOOT_GEOMS:
-    geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)
-    if geom_id != -1:
-        model.geom_pos[geom_id] = original_geom_pos[name] + delta_right_geom
-
-for name in LEFT_FOOT_GEOMS:
-    geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)
-    if geom_id != -1:
-        model.geom_pos[geom_id] = original_geom_pos[name] + delta_left_geom
-
-if motor_id != -1:
-    model.body_ipos[motor_id] = original_body_ipos[motor_id] + delta_right_body
-if arm_id != -1:
-    model.body_ipos[arm_id] = original_body_ipos[arm_id] + delta_left_body
+delta_right_geom, delta_left_geom = foot_deltas(FOOT_X, FOOT_Y, FOOT_Z)
+# Moves the foot geoms; each parent body's CoM/inertia moves with its foot's mass share.
+offset_feet(
+    model, FOOT_X, FOOT_Y, FOOT_Z,
+    original_geom_pos={
+        name: model.geom_pos[gid].copy()
+        for name in FOOT_GEOM_NAMES
+        if (gid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, name)) != -1
+    },
+    original_body={
+        bid: (model.body_ipos[bid].copy(), model.body_inertia[bid].copy(), model.body_iquat[bid].copy())
+        for bid in (motor_id, arm_id)
+        if bid != -1
+    },
+)
 
 mujoco.mj_setConst(model, data)
 mujoco.mj_forward(model, data)
@@ -156,11 +153,11 @@ print(
     f"Foot offsets: FOOT_X={FOOT_X:.4f} FOOT_Y={FOOT_Y:.4f} FOOT_Z={FOOT_Z:.4f} | "
     f"right_geom={delta_right_geom} left_geom={delta_left_geom}"
 )
+print(f"Contact: mu={FLOOR_MU} condim={CONTACT_CONDIM} torsional={TORSIONAL_FRICTION}")
 print(f"Whole-robot CoM: {data.subtree_com[motor_id].round(4)}")
 print(f"Total mass:      {sum(model.body_mass[i] for i in range(model.nbody)):.3f} kg")
 # ── Derived constants ─────────────────────────────────────────────────────────
 leg_amp_rad = np.deg2rad(LEG_AMP_DEG)
-cmd_buffer  = [0.0] * CMD_DELAY_STEPS
 
 
 def quat_to_rpy(quat_wxyz: np.ndarray) -> np.ndarray:
@@ -238,7 +235,7 @@ def startup_settle_orientation() -> np.ndarray:
         pos = data.qpos[hip_qpos_adr]
         vel = data.qvel[hip_qvel_adr]
         tau = STARTUP_SETTLE_KP * (0.0 - pos) + STARTUP_SETTLE_KD * (0.0 - vel)
-        data.ctrl[0] = float(np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT))
+        data.ctrl[0] = hip_ctrl(model, tau, vel)
         mujoco.mj_step(model, data)
         if data.time >= avg_start_t:
             free_quats.append(data.qpos[3:7].copy())
@@ -311,18 +308,24 @@ def calculate_sine_reference(t):
     As           = leg_amp_rad
     t_transition = t0 + np.pi / w1
 
+    # Position: same shape as motorwave.py (startup half-cycle at w1, then steady sine at w2).
+    # Velocity: motorwave.py's piecewise feedforward, copied as-is. It is NOT the position's
+    # derivative during the startup (0 at onset; As*w2 instead of At*w1 in the second quarter).
     if t <= t0:
         position, velocity = 0.0, 0.0
 
     elif t < t_transition:
         phase    = w1 * (t - t0)
         position = At * np.sin(phase)
-        velocity = At * w1 * np.cos(phase)      # true derivative
+        if t < t0 + np.pi / (2 * w1):
+            velocity = At * w1 * np.sin(2 * phase)
+        else:
+            velocity = As * w2 * np.cos(phase)
 
     else:
         phase    = w2 * (t - t_transition)
         position = -As * np.sin(phase)
-        velocity = -As * w2 * np.cos(phase)     # true derivative
+        velocity = -As * w2 * np.cos(phase)
 
     return position, velocity
 
@@ -484,14 +487,22 @@ if SETTLE:
 if STARTUP_SETTLE_S > 0:
     startup_settle_orientation()
 
+next_cmd_time = 0.0
+held_pos, held_vel = 0.0, 0.0
+
 with mujoco.viewer.launch_passive(model, data) as viewer:
     #data.qpos[2] = 1.2
 
     while viewer.is_running():
         t = data.time
 
-        # radians — same units as motorwave.py MIT_controller calls
-        target_pos_rad, target_vel_rad = calculate_sine_reference(t)
+        # radians — same units as motorwave.py MIT_controller calls.
+        # Zero-order hold: a new command every CMD_PERIOD, as the 100 Hz CAN loop sends it;
+        # the PD below still runs every physics step on the held target, like the driver.
+        if t >= next_cmd_time:
+            held_pos, held_vel = calculate_sine_reference(t)
+            next_cmd_time += CMD_PERIOD
+        target_pos_rad, target_vel_rad = held_pos, held_vel
 
         current_pos = data.qpos[hip_qpos_adr]
         current_vel = data.qvel[hip_qvel_adr]
@@ -517,11 +528,8 @@ with mujoco.viewer.launch_passive(model, data) as viewer:
         tau = (Kp_ramped * (target_pos_rad - current_pos) +
                Kd_ramped * (target_vel_rad - current_vel))
 
-        # clamp to motor torque limit
-        tau = np.clip(tau, -TORQUE_LIMIT, TORQUE_LIMIT)
-
-        cmd_buffer.append(tau)
-        data.ctrl[0] = cmd_buffer.pop(0)
+        # torque -> motor input (winding voltage); robot.xml's saturation caps the hip at 32 N m
+        data.ctrl[0] = hip_ctrl(model, tau, current_vel)
 
         mujoco.mj_step(model, data)
 
